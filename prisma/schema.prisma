@@ -1,0 +1,43 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Quiz {
+  id          String    @id @default(cuid())
+  topic       String
+  examType    String
+  difficulty  String
+  durationSec Int
+  questions   Json
+  provider    String
+  model       String?
+  createdAt   DateTime  @default(now())
+  attempts    Attempt[]
+
+  @@index([topic, createdAt])
+}
+
+model Attempt {
+  id           String   @id @default(cuid())
+  quizId       String
+  userId       String?
+  score        Int
+  total        Int
+  percentage   Float
+  correctCount Int
+  wrongCount   Int
+  skippedCount Int
+  durationSec  Int
+  answers      Json
+  breakdown    Json
+  submittedAt  DateTime @default(now())
+  quiz         Quiz     @relation(fields: [quizId], references: [id], onDelete: Cascade)
+
+  @@index([quizId, submittedAt])
+  @@index([userId, submittedAt])
+}
